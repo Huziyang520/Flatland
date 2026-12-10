@@ -1,5 +1,6 @@
 package com.huziyang.flatland.config;
 
+import com.huziyang.flatland.FlatlandSettings;
 import java.util.List;
 import net.minecraftforge.common.ForgeConfigSpec;
 
@@ -55,6 +56,11 @@ public final class FlatlandConfig {
 
         builder.pop();
         SPEC = builder.build();
+    }
+
+    public static FlatlandSettings toSettings() {
+        return new FlatlandSettings(REPLACE_SCOPE.get(), FLAT_HEIGHT.get(), FLAT_STRENGTH.get(),
+                VARIANT.get().name(), SPAWN_PREFER.get(), CONFIG_VERSION.get());
     }
 
     private FlatlandConfig() {

@@ -14,14 +14,14 @@ public final class FlatlandConfigEvents {
     @SubscribeEvent
     public static void onConfigLoad(ModConfigEvent.Loading event) {
         if (event.getConfig().getSpec() == FlatlandConfig.SPEC) {
-            FlatRuntime.applyConfig();
+            FlatRuntime.applyConfig(FlatlandConfig.toSettings());
         }
     }
 
     @SubscribeEvent
     public static void onConfigReload(ModConfigEvent.Reloading event) {
         if (event.getConfig().getSpec() == FlatlandConfig.SPEC) {
-            FlatRuntime.applyConfig();
+            FlatRuntime.applyConfig(FlatlandConfig.toSettings());
         }
     }
 }

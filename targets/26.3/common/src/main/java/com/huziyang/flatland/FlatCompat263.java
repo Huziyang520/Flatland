@@ -1,0 +1,118 @@
+package com.huziyang.flatland;
+
+import com.mojang.serialization.Codec;
+import java.util.Optional;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.Permissions;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.level.LevelData;
+import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+
+public final class FlatCompat263 implements FlatCompat {
+    private static final SavedDataType<Flag> SPAWN = new SavedDataType<>(
+            Identifier.fromNamespaceAndPath(Flatland.MOD_ID, "spawn"),
+            Flag::new,
+            Flag.CODEC,
+            DataFixTypes.LEVEL);
+
+    @Override
+    public ResourceKey<Biome> biomeKey(String namespace, String path) {
+        return ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(namespace, path));
+    }
+
+    @Override
+    public String keyString(ResourceKey<Biome> key) {
+        return key.identifier().toString();
+    }
+
+    @Override
+    public Optional<Holder<Biome>> lookupBiome(MinecraftServer server, ResourceKey<Biome> key) {
+        return server.registryAccess().lookupOrThrow(Registries.BIOME).get(key);
+    }
+
+    @Override
+    public Holder<Biome> sampleBiome(BiomeSource source, RandomState state, int quartX, int quartY, int quartZ) {
+        return source.createUncachedResolver(state).getNoiseBiome(quartX, quartY, quartZ);
+    }
+
+    @Override
+    public int minY(ChunkAccess chunk) {
+        return chunk.getMinY();
+    }
+
+    @Override
+    public int maxY(ChunkAccess chunk) {
+        return chunk.getMinY() + chunk.getHeight();
+    }
+
+    @Override
+    public int minY(LevelHeightAccessor level) {
+        return level.getMinY();
+    }
+
+    @Override
+    public int height(LevelHeightAccessor level) {
+        return level.getHeight();
+    }
+
+    @Override
+    public void setBlock(ChunkAccess chunk, BlockPos pos, BlockState state) {
+        chunk.setBlockState(pos, state, false);
+    }
+
+    @Override
+    public BlockPos sharedSpawn(ServerLevel level) {
+        return level.getRespawnData().pos();
+    }
+
+    @Override
+    public void setSpawn(ServerLevel level, BlockPos pos) {
+        level.setRespawnData(LevelData.RespawnData.of(level.dimension(), pos, 0.0F, 0.0F));
+    }
+
+    @Override
+    public SpawnFlag spawnFlag(ServerLevel level) {
+        return level.getDataStorage().computeIfAbsent(SPAWN);
+    }
+
+    @Override
+    public boolean canModerate(CommandSourceStack source) {
+        return source.permissions().hasPermission(Permissions.COMMANDS_MODERATOR);
+    }
+
+    static final class Flag extends SavedData implements SpawnFlag {
+        static final Codec<Flag> CODEC = Codec.BOOL.xmap(
+                applied -> {
+                    Flag flag = new Flag();
+                    flag.applied = applied;
+                    return flag;
+                },
+                flag -> flag.applied);
+        private boolean applied;
+
+        @Override
+        public boolean applied() {
+            return applied;
+        }
+
+        @Override
+        public void markApplied() {
+            applied = true;
+            setDirty();
+        }
+    }
+}

@@ -2,6 +2,7 @@ package com.huziyang.flatland.mixin;
 
 import com.huziyang.flatland.world.FlatRuntime;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
@@ -20,7 +21,7 @@ public abstract class RandomStateMixin {
             at = @At("TAIL"))
     private void flatland$seed(NoiseGeneratorSettings settings,
             HolderGetter<NormalNoise.NoiseParameters> noises, long seed, CallbackInfo ci) {
-        if (FlatRuntime.isOverworldLike(settings)) {
+        if (settings.seaLevel() > 0 && settings.defaultBlock().is(Blocks.STONE)) {
             FlatRuntime.seed(seed);
         }
     }

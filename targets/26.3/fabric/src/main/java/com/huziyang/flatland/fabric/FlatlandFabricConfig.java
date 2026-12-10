@@ -1,6 +1,6 @@
 package com.huziyang.flatland.fabric;
 
-import com.huziyang.flatland.config.FlatlandSettings;
+import com.huziyang.flatland.FlatlandSettings;
 import com.huziyang.flatland.world.FlatRuntime;
 import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;

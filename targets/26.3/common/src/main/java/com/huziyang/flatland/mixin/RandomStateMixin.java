@@ -4,6 +4,7 @@ import com.huziyang.flatland.world.FlatRuntime;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.NoiseRouter;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,7 +22,7 @@ public abstract class RandomStateMixin {
             at = @At("TAIL"), remap = false)
     private void flatland$seed(HolderGetter<NormalNoise> noises, long seed,
             boolean something, BlockState defaultBlock, int seaLevel, NoiseRouter router, CallbackInfo ci) {
-        if (FlatRuntime.isOverworldLike(defaultBlock, seaLevel)) {
+        if (seaLevel > 0 && defaultBlock.is(Blocks.STONE)) {
             FlatRuntime.seed(seed);
         }
     }

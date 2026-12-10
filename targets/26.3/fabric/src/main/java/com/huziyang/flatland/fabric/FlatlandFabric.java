@@ -1,8 +1,9 @@
 package com.huziyang.flatland.fabric;
 
+import com.huziyang.flatland.FlatCompat;
 import com.huziyang.flatland.Flatland;
 import com.huziyang.flatland.FlatlandServerHooks;
-import com.huziyang.flatland.config.FlatlandSettings;
+import com.huziyang.flatland.FlatlandSettings;
 import com.huziyang.flatland.world.FlatRuntime;
 import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
 import fuzs.forgeconfigapiport.fabric.api.v5.ModConfigEvents;
@@ -14,6 +15,7 @@ import net.neoforged.fml.config.ModConfig;
 public final class FlatlandFabric implements ModInitializer {
     @Override
     public void onInitialize() {
+        FlatCompat.install(new FlatCompat263());
         ConfigRegistry.INSTANCE.register(Flatland.MOD_ID, ModConfig.Type.COMMON,
                 FlatlandFabricConfig.SPEC, "flatland-common.toml");
 

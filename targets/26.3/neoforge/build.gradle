@@ -3,6 +3,11 @@ plugins {
     id 'net.neoforged.moddev'
 }
 
+def sharedRoot = rootDir.parentFile.parentFile
+
+sourceSets.main.java.srcDir(new File(sharedRoot, 'src/main/java'))
+sourceSets.main.resources.srcDir(new File(sharedRoot, 'src/main/resources'))
+
 neoForge {
     version = neoforge_version
     // Automatically enable neoforge AccessTransformers if the file exists

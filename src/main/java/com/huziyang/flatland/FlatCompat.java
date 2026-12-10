@@ -1,0 +1,75 @@
+package com.huziyang.flatland;
+
+import java.util.Optional;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.RandomState;
+
+/**
+ * The only place where a Minecraft version difference is allowed to surface. Every method here
+ * has a different name or signature between the supported version lines; the shared core calls
+ * them instead of the raw API.
+ */
+public interface FlatCompat {
+
+    ResourceKey<Biome> biomeKey(String namespace, String path);
+
+    String keyString(ResourceKey<Biome> key);
+
+    Optional<Holder<Biome>> lookupBiome(MinecraftServer server, ResourceKey<Biome> key);
+
+    Holder<Biome> sampleBiome(BiomeSource source, RandomState state, int quartX, int quartY, int quartZ);
+
+    int minY(ChunkAccess chunk);
+
+    int maxY(ChunkAccess chunk);
+
+    int minY(LevelHeightAccessor level);
+
+    int height(LevelHeightAccessor level);
+
+    void setBlock(ChunkAccess chunk, BlockPos pos, BlockState state);
+
+    BlockPos sharedSpawn(ServerLevel level);
+
+    void setSpawn(ServerLevel level, BlockPos pos);
+
+    SpawnFlag spawnFlag(ServerLevel level);
+
+    boolean canModerate(CommandSourceStack source);
+
+    static FlatCompat get() {
+        FlatCompat value = Inst.INSTANCE;
+        if (value == null) {
+            throw new IllegalStateException("Flatland platform adapter is not installed");
+        }
+        return value;
+    }
+
+    static void install(FlatCompat value) {
+        Inst.INSTANCE = value;
+    }
+
+    /** Writable "spawn already handled" flag; the storage format differs per version. */
+    interface SpawnFlag {
+        boolean applied();
+
+        void markApplied();
+    }
+
+    final class Inst {
+        private static volatile FlatCompat INSTANCE;
+
+        private Inst() {
+        }
+    }
+}
