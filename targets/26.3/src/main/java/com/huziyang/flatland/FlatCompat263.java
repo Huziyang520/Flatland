@@ -12,12 +12,15 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.datafix.DataFixTypes;
-import net.minecraft.world.level.LevelData;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -41,12 +44,18 @@ public final class FlatCompat263 implements FlatCompat {
 
     @Override
     public Optional<Holder<Biome>> lookupBiome(MinecraftServer server, ResourceKey<Biome> key) {
-        return server.registryAccess().lookupOrThrow(Registries.BIOME).get(key);
+        return server.registryAccess().lookupOrThrow(Registries.BIOME).get(key)
+                .map(reference -> (Holder<Biome>) reference);
     }
 
     @Override
     public Holder<Biome> sampleBiome(BiomeSource source, RandomState state, int quartX, int quartY, int quartZ) {
         return source.createUncachedResolver(state).getNoiseBiome(quartX, quartY, quartZ);
+    }
+
+    @Override
+    public int baseHeight(ChunkGenerator generator, int x, int z, LevelHeightAccessor level, RandomState state) {
+        return generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE, level, state);
     }
 
     @Override
@@ -71,7 +80,17 @@ public final class FlatCompat263 implements FlatCompat {
 
     @Override
     public void setBlock(ChunkAccess chunk, BlockPos pos, BlockState state) {
-        chunk.setBlockState(pos, state, false);
+        chunk.setBlockState(pos, state, 2);
+    }
+
+    @Override
+    public BlockState columnBlockAt(Object column, int y) {
+        return ((NoiseColumn) column).getBlock(y);
+    }
+
+    @Override
+    public Object columnCreate(int minY, int height, BlockState[] blocks) {
+        return new NoiseColumn(minY, blocks);
     }
 
     @Override

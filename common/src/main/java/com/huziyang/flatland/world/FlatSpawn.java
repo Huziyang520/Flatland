@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.storage.LevelResource;
 import org.slf4j.Logger;
@@ -113,7 +112,7 @@ public final class FlatSpawn {
             if (!FlatRuntime.isFlatBiome(biome)) {
                 return null;
             }
-            int spawnY = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE, level, state);
+            int spawnY = FlatCompat.get().baseHeight(generator, x, z, level, state);
             return new BlockPos(x, spawnY, z);
         } catch (RuntimeException exception) {
             return null;

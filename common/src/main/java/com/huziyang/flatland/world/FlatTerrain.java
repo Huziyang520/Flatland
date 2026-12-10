@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Blocks;
@@ -170,15 +169,20 @@ public final class FlatTerrain {
         }
     }
 
-    public static NoiseColumn adjustColumn(BiomeSource source, RandomState state, int x, int z,
-            NoiseColumn original, LevelHeightAccessor level) {
+    /**
+     * Adjusts a base column. The column type moved between versions, so it is handled as an
+     * opaque value through {@link FlatCompat}.
+     */
+    public static Object adjustColumn(BiomeSource source, RandomState state, int x, int z,
+            Object original, LevelHeightAccessor level) {
         float weight = FlatRuntime.bandWeight(x, z);
         if (weight < BIOME_THRESHOLD) {
             return original;
         }
-        int minY = FlatCompat.get().minY(level);
-        int height = FlatCompat.get().height(level);
-        int top = topSolid(original, minY, minY + height);
+        FlatCompat compat = FlatCompat.get();
+        int minY = compat.minY(level);
+        int height = compat.height(level);
+        int top = topSolid(compat, original, minY, minY + height);
         if (top == Integer.MIN_VALUE) {
             return original;
         }
@@ -195,7 +199,7 @@ public final class FlatTerrain {
         BlockState[] column = new BlockState[height];
         for (int i = 0; i < height; i++) {
             int y = minY + i;
-            BlockState blockState = original.getBlock(y);
+            BlockState blockState = compat.columnBlockAt(original, y);
             if (y > target && !blockState.isAir() && blockState.getFluidState().isEmpty()) {
                 column[i] = Blocks.AIR.defaultBlockState();
             } else if (target > top && y > top && y <= target) {
@@ -204,7 +208,7 @@ public final class FlatTerrain {
                 column[i] = blockState;
             }
         }
-        return new NoiseColumn(minY, column);
+        return compat.columnCreate(minY, height, column);
     }
 
     private static BlockState surfaceFor(Holder<Biome> biome) {
@@ -238,9 +242,9 @@ public final class FlatTerrain {
         return Integer.MIN_VALUE;
     }
 
-    private static int topSolid(NoiseColumn column, int minY, int maxY) {
+    private static int topSolid(FlatCompat compat, Object column, int minY, int maxY) {
         for (int y = maxY - 1; y >= minY; y--) {
-            BlockState state = column.getBlock(y);
+            BlockState state = compat.columnBlockAt(column, y);
             if (state.isAir()) {
                 continue;
             }

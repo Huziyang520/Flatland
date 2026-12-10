@@ -6,7 +6,9 @@ plugins {
 def targetSource = new File(rootDir, "targets/${flatland_target}")
 
 sourceSets.main.java.srcDir(new File(targetSource, 'src/main/java'))
+sourceSets.main.java.srcDir(new File(targetSource, 'neoforge/src/main/java'))
 sourceSets.main.resources.srcDir(new File(targetSource, 'src/main/resources'))
+sourceSets.main.resources.srcDir(new File(targetSource, 'neoforge/src/main/resources'))
 
 neoForge {
     version = neoforge_version

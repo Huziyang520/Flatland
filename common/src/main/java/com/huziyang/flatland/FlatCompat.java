@@ -12,6 +12,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
 
 /**
@@ -29,6 +30,8 @@ public interface FlatCompat {
 
     Holder<Biome> sampleBiome(BiomeSource source, RandomState state, int quartX, int quartY, int quartZ);
 
+    int baseHeight(ChunkGenerator generator, int x, int z, LevelHeightAccessor level, RandomState state);
+
     int minY(ChunkAccess chunk);
 
     int maxY(ChunkAccess chunk);
@@ -38,6 +41,11 @@ public interface FlatCompat {
     int height(LevelHeightAccessor level);
 
     void setBlock(ChunkAccess chunk, BlockPos pos, BlockState state);
+
+    /** Column value used by {@code getBaseColumn}; the concrete type moved between versions. */
+    BlockState columnBlockAt(Object column, int y);
+
+    Object columnCreate(int minY, int height, BlockState[] blocks);
 
     BlockPos sharedSpawn(ServerLevel level);
 

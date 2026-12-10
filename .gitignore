@@ -27,3 +27,7 @@ libs/
 
 # vscode
 .vscode/
+
+# 每个版本目标自带本地前置 jar（ForgeConfigAPIPort / modmenu），需要纳入版本库
+!targets/*/libs/
+!targets/*/libs/*.jar

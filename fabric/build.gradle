@@ -6,14 +6,15 @@ plugins {
 def targetSource = new File(rootDir, "targets/${flatland_target}")
 
 sourceSets.main.java.srcDir(new File(targetSource, 'src/main/java'))
+sourceSets.main.java.srcDir(new File(targetSource, 'fabric/src/main/java'))
 sourceSets.main.resources.srcDir(new File(targetSource, 'src/main/resources'))
+sourceSets.main.resources.srcDir(new File(targetSource, 'fabric/src/main/resources'))
 
 dependencies {
     minecraft("com.mojang:minecraft:${minecraft_version}")
     implementation("net.fabricmc:fabric-loader:${fabric_loader_version}")
     implementation("net.fabricmc.fabric-api:fabric-api:${fabric_version}")
-    implementation files('libs/ForgeConfigAPIPort-v26.3.1-mc26.3.x-Fabric.jar')
-    implementation files('libs/modmenu-21.0.1.jar')
+    implementation fileTree(dir: new File(rootDir, "targets/${flatland_target}/libs"), include: '*.jar')
     compileOnly 'com.electronwill.night-config:core:3.8.4'
     compileOnly 'com.electronwill.night-config:toml:3.8.4'
 }
