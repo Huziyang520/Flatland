@@ -17,7 +17,7 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'Flatland-26.3'
+rootProject.name = 'Flatland'
 includeBuild('build-logic')
 include('common')
 include('fabric')

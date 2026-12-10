@@ -1,8 +1,0 @@
-plugins {
-    id 'net.fabricmc.fabric-loom' version '1.17.21' apply false
-    id 'net.neoforged.moddev' version '2.0.147' apply false
-}
-
-allprojects {
-    description = '[EN] A perfectly flat plains biome flush with sea level, optionally replacing vanilla plains, snowy plains and desert. [CN] 一马平川：与海面齐平的绝对平坦平原群系，可选替换部分原版平原、雪原与沙漠。'
-}

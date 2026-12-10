@@ -1,0 +1,18 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.17.21' apply false
+    id 'net.neoforged.moddev' version '2.0.147' apply false
+}
+
+// Version-specific values (minecraft_version, dependency versions, version) are kept in
+// targets/<target>/gradle.properties so a new Minecraft version only adds a new target directory.
+def targetProperties = new Properties()
+new File(file("targets/${flatland_target}"), 'gradle.properties').withInputStream {
+    targetProperties.load(it)
+}
+
+version = targetProperties.getProperty('version')
+
+allprojects {
+    description = '[EN] A perfectly flat plains biome flush with sea level, optionally replacing vanilla plains, snowy plains and desert. [CN] 一马平川：与海面齐平的绝对平坦平原群系，可选替换部分原版平原、雪原与沙漠。'
+    targetProperties.each { key, value -> ext.set(key, value) }
+}

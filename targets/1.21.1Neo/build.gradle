@@ -5,8 +5,8 @@ plugins {
 
 def sharedRoot = rootDir.parentFile.parentFile
 
-sourceSets.main.java.srcDir(new File(sharedRoot, 'src/main/java'))
-sourceSets.main.resources.srcDir(new File(sharedRoot, 'src/main/resources'))
+sourceSets.main.java.srcDir(new File(sharedRoot, 'common/src/main/java'))
+sourceSets.main.resources.srcDir(new File(sharedRoot, 'common/src/main/resources'))
 
 version = mod_version
 group = mod_group_id
