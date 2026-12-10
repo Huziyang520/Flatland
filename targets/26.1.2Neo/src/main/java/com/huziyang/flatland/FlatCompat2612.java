@@ -2,7 +2,6 @@ package com.huziyang.flatland;
 
 import com.mojang.serialization.Codec;
 import java.util.Optional;
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -10,14 +9,17 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.LevelData;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -49,6 +51,31 @@ public final class FlatCompat2612 implements FlatCompat {
         return source.getNoiseBiome(quartX, quartY, quartZ, state.sampler());
     }
 
+    @Override
+    public int baseHeight(ChunkGenerator generator, int x, int z, LevelHeightAccessor level, RandomState state) {
+        return generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE, level, state);
+    }
+
+    @Override
+    public Object biomeSampler(BiomeSource source, RandomState state) {
+        return new Object[] {source, state.sampler()};
+    }
+
+    @Override
+    public Holder<Biome> samplerBiome(Object sampler, int quartX, int quartY, int quartZ) {
+        Object[] parts = (Object[]) sampler;
+        return ((BiomeSource) parts[0]).getNoiseBiome(quartX, quartY, quartZ, (Climate.Sampler) parts[1]);
+    }
+
+    @Override
+    public BlockState columnBlockAt(Object column, int y) {
+        return ((NoiseColumn) column).getBlock(y);
+    }
+
+    @Override
+    public Object columnCreate(int minY, int height, BlockState[] blocks) {
+        return new NoiseColumn(minY, blocks);
+    }
     @Override
     public int minY(ChunkAccess chunk) {
         return chunk.getMinY();
@@ -89,10 +116,6 @@ public final class FlatCompat2612 implements FlatCompat {
         return level.getDataStorage().computeIfAbsent(SPAWN);
     }
 
-    @Override
-    public boolean canModerate(CommandSourceStack source) {
-        return source.permissions().hasPermission(Permissions.COMMANDS_MODERATOR);
-    }
 
     static final class Flag extends SavedData implements SpawnFlag {
         static final Codec<Flag> CODEC = Codec.BOOL.xmap(

@@ -2,7 +2,6 @@ package com.huziyang.flatland;
 
 import com.mojang.serialization.Codec;
 import java.util.Optional;
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -10,12 +9,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -51,6 +50,16 @@ public final class FlatCompat263 implements FlatCompat {
     @Override
     public Holder<Biome> sampleBiome(BiomeSource source, RandomState state, int quartX, int quartY, int quartZ) {
         return source.createUncachedResolver(state).getNoiseBiome(quartX, quartY, quartZ);
+    }
+
+    @Override
+    public Object biomeSampler(BiomeSource source, RandomState state) {
+        return source.createUncachedResolver(state);
+    }
+
+    @Override
+    public Holder<Biome> samplerBiome(Object sampler, int quartX, int quartY, int quartZ) {
+        return ((BiomeResolver) sampler).getNoiseBiome(quartX, quartY, quartZ);
     }
 
     @Override
@@ -108,10 +117,6 @@ public final class FlatCompat263 implements FlatCompat {
         return level.getDataStorage().computeIfAbsent(SPAWN);
     }
 
-    @Override
-    public boolean canModerate(CommandSourceStack source) {
-        return source.permissions().hasPermission(Permissions.COMMANDS_MODERATOR);
-    }
 
     static final class Flag extends SavedData implements SpawnFlag {
         static final Codec<Flag> CODEC = Codec.BOOL.xmap(

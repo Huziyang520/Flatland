@@ -69,13 +69,17 @@ public final class FlatTerrain {
      * once the slope is wide enough. Only ever lowers terrain.
      */
     private static int borderTarget(BiomeSource source, RandomState state, int x, int z, int vanillaTop) {
+        return borderTarget(FlatCompat.get().biomeSampler(source, state), x, z, vanillaTop);
+    }
+
+    private static int borderTarget(Object sampler, int x, int z, int vanillaTop) {
         int flatHeight = FlatRuntime.flatHeight();
         int drop = vanillaTop - flatHeight;
         if (drop < MIN_SLOPE_DROP) {
             return vanillaTop;
         }
         int width = Math.min(EDGE_SLOPE_BLOCKS, Math.max(MIN_SLOPE_BLOCKS, drop));
-        float distance = BORDER_GRID.get().distanceBlocks(source, state, x, z);
+        float distance = BORDER_GRID.get().distanceBlocks(sampler, x, z);
         if (distance >= width) {
             return vanillaTop;
         }
@@ -100,6 +104,7 @@ public final class FlatTerrain {
         if (!FlatRuntime.isActive()) {
             return;
         }
+        Object sampler = FlatCompat.get().biomeSampler(source, state);
         int minY = FlatCompat.get().minY(chunk);
         int maxY = FlatCompat.get().maxY(chunk);
         int flatHeight = FlatRuntime.flatHeight();
@@ -118,7 +123,7 @@ public final class FlatTerrain {
                 }
                 // Sample the source, not the chunk: some versions call buildSurface before the
                 // chunk biome container is filled, which would leave every column unshaved.
-                Holder<Biome> biome = FlatCompat.get().sampleBiome(source, state,
+                Holder<Biome> biome = FlatCompat.get().samplerBiome(sampler,
                         QuartPos.fromBlock(x), quartY, QuartPos.fromBlock(z));
                 int top = topSolid(chunk, x, z, localX, localZ, minY, maxY, heightmap, cursor);
                 if (top == Integer.MIN_VALUE) {
@@ -154,7 +159,7 @@ public final class FlatTerrain {
                         }
                     }
                 } else {
-                    int target = borderTarget(source, state, x, z, top);
+                    int target = borderTarget(sampler, x, z, top);
                     if (target < top) {
                         for (int y = target + 1; y <= top; y++) {
                             cursor.set(x, y, z);
@@ -269,11 +274,11 @@ public final class FlatTerrain {
         private int chunkX = Integer.MIN_VALUE;
         private int chunkZ = Integer.MIN_VALUE;
 
-        float distanceBlocks(BiomeSource source, RandomState state, int x, int z) {
+        float distanceBlocks(Object sampler, int x, int z) {
             int currentChunkX = x >> 4;
             int currentChunkZ = z >> 4;
             if (currentChunkX != chunkX || currentChunkZ != chunkZ) {
-                rebuild(source, state, currentChunkX, currentChunkZ);
+                rebuild(sampler, currentChunkX, currentChunkZ);
                 chunkX = currentChunkX;
                 chunkZ = currentChunkZ;
             }
@@ -295,7 +300,7 @@ public final class FlatTerrain {
             return Math.max(0.0F, cells * CELL_BLOCKS - CELL_BLOCKS * 0.5F);
         }
 
-        private void rebuild(BiomeSource source, RandomState state, int currentChunkX, int currentChunkZ) {
+        private void rebuild(Object sampler, int currentChunkX, int currentChunkZ) {
             int originX = currentChunkX * CHUNK_CELLS - MARGIN_CELLS;
             int originZ = currentChunkZ * CHUNK_CELLS - MARGIN_CELLS;
             int quartFlat = QuartPos.fromBlock(FlatRuntime.flatHeight());
@@ -303,7 +308,7 @@ public final class FlatTerrain {
                 for (int j = 0; j < GRID; j++) {
                     int x = (originX + i) * CELL_BLOCKS + CELL_BLOCKS / 2;
                     int z = (originZ + j) * CELL_BLOCKS + CELL_BLOCKS / 2;
-                    Holder<Biome> biome = FlatCompat.get().sampleBiome(source, state,
+                    Holder<Biome> biome = FlatCompat.get().samplerBiome(sampler,
                             QuartPos.fromBlock(x), quartFlat, QuartPos.fromBlock(z));
                     distance[i * GRID + j] = isFlatColumn(biome, x, z) ? 0.0F : FAR;
                 }

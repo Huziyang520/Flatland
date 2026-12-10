@@ -1,7 +1,6 @@
 package com.huziyang.flatland;
 
 import java.util.Optional;
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
@@ -30,6 +29,14 @@ public interface FlatCompat {
 
     Holder<Biome> sampleBiome(BiomeSource source, RandomState state, int quartX, int quartY, int quartZ);
 
+    /**
+     * Reusable sampler for bulk queries. Building one costs real work on some versions, so
+     * per-column loops must hoist it instead of calling {@link #sampleBiome} each time.
+     */
+    Object biomeSampler(BiomeSource source, RandomState state);
+
+    Holder<Biome> samplerBiome(Object sampler, int quartX, int quartY, int quartZ);
+
     int baseHeight(ChunkGenerator generator, int x, int z, LevelHeightAccessor level, RandomState state);
 
     int minY(ChunkAccess chunk);
@@ -53,7 +60,6 @@ public interface FlatCompat {
 
     SpawnFlag spawnFlag(ServerLevel level);
 
-    boolean canModerate(CommandSourceStack source);
 
     static FlatCompat get() {
         FlatCompat value = Inst.INSTANCE;
