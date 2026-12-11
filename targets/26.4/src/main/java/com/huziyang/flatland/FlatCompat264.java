@@ -98,16 +98,19 @@ public final class FlatCompat264 implements FlatCompat {
 
     @Override
     public Object columnCreate(int minY, int height, BlockState[] blocks) {
+        // Cells store a null sentinel for solid blocks, and setSolid/setFluid take the block Y.
         NoiseColumn column = new NoiseColumn(minY, height);
         for (int i = 0; i < height; i++) {
             BlockState state = blocks[i];
-            if (state.isAir()) {
-                continue;
-            }
-            if (state.getFluidState().isEmpty()) {
-                column.setSolid(i);
-            } else {
-                column.setFluid(i, state);
+            int y = minY + i;
+            if (state == null) {
+                column.setSolid(y);
+            } else if (!state.isAir()) {
+                if (state.getFluidState().isEmpty()) {
+                    column.setSolid(y);
+                } else {
+                    column.setFluid(y, state);
+                }
             }
         }
         return column;

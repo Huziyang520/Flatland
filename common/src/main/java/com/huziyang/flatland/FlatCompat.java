@@ -49,9 +49,14 @@ public interface FlatCompat {
 
     void setBlock(ChunkAccess chunk, BlockPos pos, BlockState state);
 
-    /** Column value used by {@code getBaseColumn}; the concrete type moved between versions. */
+    /**
+     * Column value used by {@code getBaseColumn}; the concrete type moved between versions.
+     * A null result means "solid, exact block unknown": newer versions keep only a solid/fluid
+     * flag per cell, so callers must read null as a non-air, non-fluid block.
+     */
     BlockState columnBlockAt(Object column, int y);
 
+    /** Rebuilds a column from {@link #columnBlockAt} values; null entries stay solid. */
     Object columnCreate(int minY, int height, BlockState[] blocks);
 
     BlockPos sharedSpawn(ServerLevel level);

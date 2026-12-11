@@ -37,8 +37,8 @@ public final class FlatTerrain {
         return FlatRuntime.isActive() && FlatRuntime.isFlatBiome(biome);
     }
 
-    public static boolean isFlatColumn(BiomeSource source, RandomState state, int x, int z) {
-        return isFlatColumn(FlatCompat.get().sampleBiome(source, state,
+    private static boolean isFlatColumn(Object sampler, int x, int z) {
+        return isFlatColumn(FlatCompat.get().samplerBiome(sampler,
                 QuartPos.fromBlock(x),
                 QuartPos.fromBlock(FlatRuntime.flatHeight()),
                 QuartPos.fromBlock(z)), x, z);
@@ -68,10 +68,6 @@ public final class FlatTerrain {
      * Target for a vanilla column next to a Flatland border: 0 at the border, the vanilla height
      * once the slope is wide enough. Only ever lowers terrain.
      */
-    private static int borderTarget(BiomeSource source, RandomState state, int x, int z, int vanillaTop) {
-        return borderTarget(FlatCompat.get().biomeSampler(source, state), x, z, vanillaTop);
-    }
-
     private static int borderTarget(Object sampler, int x, int z, int vanillaTop) {
         int flatHeight = FlatRuntime.flatHeight();
         int drop = vanillaTop - flatHeight;
@@ -94,10 +90,11 @@ public final class FlatTerrain {
         if (weight < BIOME_THRESHOLD) {
             return vanillaHeight;
         }
-        if (isFlatColumn(source, state, x, z)) {
+        Object sampler = FlatCompat.get().biomeSampler(source, state);
+        if (isFlatColumn(sampler, x, z)) {
             return targetHeight(x, z, vanillaHeight, weight);
         }
-        return borderTarget(source, state, x, z, vanillaHeight);
+        return borderTarget(sampler, x, z, vanillaHeight);
     }
 
     public static void shave(ChunkAccess chunk, BiomeSource source, RandomState state) {
@@ -192,10 +189,11 @@ public final class FlatTerrain {
             return original;
         }
         int target;
-        if (isFlatColumn(source, state, x, z)) {
+        Object sampler = compat.biomeSampler(source, state);
+        if (isFlatColumn(sampler, x, z)) {
             target = targetHeight(x, z, top, weight);
         } else {
-            target = borderTarget(source, state, x, z, top);
+            target = borderTarget(sampler, x, z, top);
         }
         if (target == top) {
             return original;
@@ -205,7 +203,9 @@ public final class FlatTerrain {
         for (int i = 0; i < height; i++) {
             int y = minY + i;
             BlockState blockState = compat.columnBlockAt(original, y);
-            if (y > target && !blockState.isAir() && blockState.getFluidState().isEmpty()) {
+            boolean air = blockState != null && blockState.isAir();
+            boolean fluid = blockState != null && !air && !blockState.getFluidState().isEmpty();
+            if (y > target && !air && !fluid) {
                 column[i] = Blocks.AIR.defaultBlockState();
             } else if (target > top && y > top && y <= target) {
                 column[i] = Blocks.DIRT.defaultBlockState();
@@ -250,6 +250,9 @@ public final class FlatTerrain {
     private static int topSolid(FlatCompat compat, Object column, int minY, int maxY) {
         for (int y = maxY - 1; y >= minY; y--) {
             BlockState state = compat.columnBlockAt(column, y);
+            if (state == null) {
+                return y;
+            }
             if (state.isAir()) {
                 continue;
             }
