@@ -2,12 +2,17 @@ package com.huziyang.flatland;
 
 import com.mojang.serialization.Codec;
 import java.util.Optional;
+import java.util.function.Predicate;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.storage.LevelData;
@@ -117,6 +122,11 @@ public final class FlatCompat263 implements FlatCompat {
         return level.getDataStorage().computeIfAbsent(SPAWN);
     }
 
+
+    @Override
+    public Predicate<CommandSourceStack> moderatorPredicate() {
+        return Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_MODERATOR));
+    }
 
     static final class Flag extends SavedData implements SpawnFlag {
         static final Codec<Flag> CODEC = Codec.BOOL.xmap(

@@ -1,7 +1,6 @@
 package com.huziyang.flatland.mixin;
 
 import com.huziyang.flatland.world.FlatRuntime;
-import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.biome.Biome;
@@ -27,14 +26,5 @@ public abstract class MultiNoiseBiomeSourceMixin {
         if (replacement != null) {
             cir.setReturnValue(replacement);
         }
-    }
-
-    @Inject(method = "collectPossibleBiomes()Ljava/util/stream/Stream;", at = @At("RETURN"), cancellable = true, remap = false)
-    private void flatland$possibleBiomes(CallbackInfoReturnable<Stream<Holder<Biome>>> cir) {
-        Stream<Holder<Biome>> extra = FlatRuntime.possibleBiomes();
-        if (extra == null) {
-            return;
-        }
-        cir.setReturnValue(Stream.concat(cir.getReturnValue(), extra).distinct());
     }
 }

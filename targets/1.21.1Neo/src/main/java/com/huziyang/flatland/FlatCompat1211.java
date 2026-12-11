@@ -1,7 +1,10 @@
 package com.huziyang.flatland;
 
 import java.util.Optional;
+import java.util.function.Predicate;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -39,7 +42,8 @@ public final class FlatCompat1211 implements FlatCompat {
 
     @Override
     public Optional<Holder<Biome>> lookupBiome(MinecraftServer server, ResourceKey<Biome> key) {
-        return server.registryAccess().registryOrThrow(Registries.BIOME).getHolder(key);
+        return server.registryAccess().registryOrThrow(Registries.BIOME).getHolder(key)
+                .map(reference -> (Holder<Biome>) reference);
     }
 
     @Override
@@ -113,17 +117,21 @@ public final class FlatCompat1211 implements FlatCompat {
     }
 
 
+    @Override
+    public Predicate<CommandSourceStack> moderatorPredicate() {
+        return source -> source.hasPermission(2);
+    }
     static final class Flag extends SavedData implements SpawnFlag {
         private boolean applied;
 
-        static Flag load(CompoundTag tag) {
+        static Flag load(CompoundTag tag, HolderLookup.Provider registries) {
             Flag flag = new Flag();
             flag.applied = tag.getBoolean("applied");
             return flag;
         }
 
         @Override
-        public CompoundTag save(CompoundTag tag) {
+        public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
             tag.putBoolean("applied", applied);
             return tag;
         }

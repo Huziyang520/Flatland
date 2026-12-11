@@ -4,6 +4,7 @@
   "package": "com.huziyang.flatland.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "BiomeSourceMixin",
     "MultiNoiseBiomeSourceMixin",
     "NoiseBasedChunkGeneratorMixin",
     "RandomStateMixin"

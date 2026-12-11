@@ -160,6 +160,25 @@ public final class FlatRuntime {
         return biomes.isEmpty() ? Stream.empty() : biomes.values().stream();
     }
 
+    /**
+     * Whether a biome source can produce any of the configured scope biomes. Biome sources are
+     * built per dimension, so this keeps the flatland biomes out of dimensions that cannot host
+     * them (the nether, for one) instead of advertising them everywhere.
+     */
+    public static boolean sharesScope(Iterable<Holder<Biome>> biomes) {
+        Set<ResourceKey<Biome>> current = scope;
+        if (current.isEmpty() || flatBiomes.isEmpty()) {
+            return false;
+        }
+        for (Holder<Biome> holder : biomes) {
+            Optional<ResourceKey<Biome>> key = holder.unwrapKey();
+            if (key.isPresent() && current.contains(key.get())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static ResourceKey<Biome> pickVariant(Biome biome) {
         switch (variantMode) {
             case "TEMPERATE":

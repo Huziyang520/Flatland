@@ -54,9 +54,9 @@ public abstract class NoiseBasedChunkGeneratorMixin {
             at = @At("RETURN"), cancellable = true, remap = false)
     private void flatland$baseColumn(int x, int z, LevelHeightAccessor level, RandomState state,
             CallbackInfoReturnable<NoiseColumn> cir) {
-        NoiseColumn adjusted = FlatTerrain.adjustColumn(flatland$biomeSource(), state, x, z, cir.getReturnValue(), level);
+        Object adjusted = FlatTerrain.adjustColumn(flatland$biomeSource(), state, x, z, cir.getReturnValue(), level);
         if (adjusted != cir.getReturnValue()) {
-            cir.setReturnValue(adjusted);
+            cir.setReturnValue((NoiseColumn) adjusted);
         }
     }
 

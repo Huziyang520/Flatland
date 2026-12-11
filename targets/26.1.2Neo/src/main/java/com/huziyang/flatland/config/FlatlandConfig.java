@@ -59,7 +59,7 @@ public final class FlatlandConfig {
     }
 
     public static FlatlandSettings toSettings() {
-        return new FlatlandSettings(REPLACE_SCOPE.get(), FLAT_HEIGHT.get(), FLAT_STRENGTH.get(),
+        return new FlatlandSettings(List.copyOf(REPLACE_SCOPE.get()), FLAT_HEIGHT.get(), FLAT_STRENGTH.get(),
                 VARIANT.get().name(), SPAWN_PREFER.get(), CONFIG_VERSION.get());
     }
 

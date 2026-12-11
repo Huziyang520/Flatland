@@ -10,8 +10,6 @@ import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -21,9 +19,7 @@ public final class FlatlandCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("flatland")
-                // A plain lambda is rejected by CommandBox.convertNodePermissionCheck; only
-                // vanilla's PermissionProviderCheck (or Fabric's own predicates) is accepted.
-                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_MODERATOR)))
+                .requires(FlatCompat.get().moderatorPredicate())
                 .then(Commands.literal("status").executes(ctx -> status(ctx.getSource())))
                 .then(Commands.literal("biomes").executes(ctx -> biomes(ctx.getSource())))
                 .then(Commands.literal("probe")

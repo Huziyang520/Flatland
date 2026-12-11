@@ -1,6 +1,8 @@
 package com.huziyang.flatland;
 
 import java.util.Optional;
+import java.util.function.Predicate;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
@@ -64,6 +66,13 @@ public interface FlatCompat {
     void setSpawn(ServerLevel level, BlockPos pos);
 
     SpawnFlag spawnFlag(ServerLevel level);
+
+    /**
+     * Command gate for /flatland. Versions before the permission rewrite only expose
+     * {@code hasPermission(int)}, and the rewritten ones reject plain lambdas, so each line
+     * hands back the predicate its command system accepts.
+     */
+    Predicate<CommandSourceStack> moderatorPredicate();
 
 
     static FlatCompat get() {
